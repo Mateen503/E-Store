@@ -1,0 +1,26 @@
+<div class="flex flex-wrap my-10 max-w-6xl mx-auto p-4">
+    <div class="w-full md:w-5/12 text-right">
+        <img [src]="'/assests/images/' + (product()?.product_img ?? '')" alt="product-details" class="w-full h-full object-cover">
+    </div>
+    <div class="w-full md:w-7/12 mt-6 md:mt-0 md:pl-10">
+        <span class="text-[2.5em] font-bold mr-4">{{product()?.product_name}}</span>
+        <app-ratings [score]="product()?.rating ?? 0"></app-ratings>
+        <hr class="my-4"/>
+        <div class="text-[1] font-medium txt-gray-600 mb-4">
+            price:
+            <span class="text-red-500 font-bold">
+                {{product()?.price | currency}}
+            </span>
+            <div class="text-sm"> Inclusive of All taxes..</div>
+            <div class="text-[1.5em] font-semibold text-gray-600">
+                {{product()?.product_description}}
+
+            </div>
+        </div>
+        <button class="bg-orange-500 text-white px-4 py-2 rounded-md" (click)="addToCart()">
+            <fa-icon [icon]="faShoppingCart" class="text-lg"></fa-icon>
+            <span> Add to cart</span>
+
+        </button>
+    </div>
+</div>

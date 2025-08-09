@@ -1,0 +1,70 @@
+import { Component } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { UserService } from '../../services/user/user.service';
+import { LoginToken } from '../../types/user.type';
+import { NgClass } from '@angular/common';
+import  { Location } from '@angular/common';
+
+@Component({
+  selector: 'app-user-login',
+  imports: [ReactiveFormsModule, RouterModule,NgClass],
+  templateUrl: './user-login.component.html',
+  styleUrl: './user-login.component.css'
+})
+export class UserLoginComponent { 
+  userLoginForm: FormGroup;
+  alertType: number =0;
+  alertMessage: string="";
+
+  constructor(private fb: FormBuilder, private userService: UserService, private location: Location) {  
+    this.userLoginForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(8)]]
+    });
+  }
+
+  get email(): AbstractControl<any, any> | null {
+    return this.userLoginForm.get('email');
+  }
+
+  get password(): AbstractControl<any, any> | null {
+    return this.userLoginForm.get('password');
+  }
+
+  onSubmit(): void {
+    console.log(this.userLoginForm.value);
+  
+    if (this.userLoginForm.invalid) {
+      this.alertType = 1;
+      this.userLoginForm.markAllAsTouched();
+      return;
+  }
+ const {email, password} = this.userLoginForm.value;
+
+ this.userLoginForm.disable();
+ this.userService.login(email, password).subscribe({
+  next: (result: LoginToken) => {
+    this.userLoginForm.enable();
+    if (result.token){
+      result.user.email = this.email?.value;
+      this.userService.activateToken(result);
+      this.alertMessage = 'Login successful';
+      this.alertType = 0;
+      this.userLoginForm.reset();
+    } else {
+      this.alertMessage = 'Invalid login credentials';
+      this.alertType = 1;
+    }
+    setTimeout(() => {
+      this.location.back();
+    }, 1000);
+  },
+  error: (err) => {
+    this.userLoginForm.enable();
+    this.alertMessage = err.error?.message || 'Login failed';
+    this.alertType = 2;
+  }
+ });
+}
+}
